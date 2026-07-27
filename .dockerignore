@@ -1,0 +1,53 @@
+# Dependencies
+node_modules
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Environment
+.env
+.env.*
+
+# Logs
+logs
+*.log
+
+# Build
+dist
+build
+coverage
+
+# IDE
+.vscode
+.idea
+
+# Tests
+test
+tests
+__tests__
+
+# Documentation
+README.md
+*.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime
+*.pid
+*.seed
+
+# Cache
+.cache
+.tmp
+
+# npm
+npm-debug.log*
+yarn-error.log*
