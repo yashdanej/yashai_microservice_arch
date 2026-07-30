@@ -1,6 +1,4 @@
 import { Kafka, logLevel } from "kafkajs";
-import { disconnectProducer } from "../services/auth_service/src/config/producers.js";
-import { disconnectConsumer } from "../services/utility_service/kafka/consumers.js";
 import logger from "./logger.js";
 
 console.log({
@@ -9,10 +7,12 @@ console.log({
     KAFKA_GROUP_ID: process.env.KAFKA_GROUP_ID,
 });
 
+const brokers = process.env.KAFKA_BROKERS ? process.env.KAFKA_BROKERS.split(",") : ["localhost:9092"];
+
 export const createKafka = (clientId) => {
     return new Kafka({
         clientId,
-        brokers: process.env.KAFKA_BROKERS.split(","),
+        brokers,
 
         retry: {
             retries: 10,
@@ -24,17 +24,7 @@ export const createKafka = (clientId) => {
     });
 };
 
-const kafka = createKafka(process.env.KAFKA_CLIENT_ID);
-
-export const producer = kafka.producer({
-    allowAutoTopicCreation: false,
-});
-
-export const consumer = kafka.consumer({
-    groupId: process.env.KAFKA_GROUP_ID,
-    sessionTimeout: 30000,
-    heartbeatInterval: 3000
-});
+export const kafka = createKafka(process.env.KAFKA_CLIENT_ID);
 
 
 const admin = kafka.admin();
@@ -90,24 +80,24 @@ export const createTopics = async () => {
     }
 };
 
-const shutdown = async () => {
+// const shutdown = async () => {
 
-    try {
+//     try {
 
-        await disconnectProducer();
+//         await disconnectProducer();
 
-        await disconnectConsumer();
+//         await disconnectConsumer();
 
-        process.exit(0);
+//         process.exit(0);
 
-    } catch (err) {
+//     } catch (err) {
 
-        process.exit(1);
+//         process.exit(1);
 
-    }
+//     }
 
-};
+// };
 
-process.on("SIGINT", shutdown);
+// process.on("SIGINT", shutdown);
 
-process.on("SIGTERM", shutdown);
+// process.on("SIGTERM", shutdown);

@@ -1,5 +1,9 @@
-import { producer } from "../../../../shared/kafka.js";
+import { kafka } from "../../../../shared/kafka.js";
 import logger from "../../../../shared/logger.js";
+
+export const producer = kafka.producer({
+    allowAutoTopicCreation: false,
+});
 
 let connected = false;
 
@@ -11,16 +15,6 @@ export const connectProducer = async () => {
     connected = true;
 
     logger.info("Kafka Producer Connected");
-};
-
-export const disconnectProducer = async () => {
-    if (!connected) return;
-
-    await producer.disconnect();
-
-    connected = false;
-
-    logger.info("Kafka Producer Disconnected");
 };
 
 export const sendMessage = async ({

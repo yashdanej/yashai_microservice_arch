@@ -1,7 +1,18 @@
-import { consumer, producer } from "../../../shared/kafka.js";
+import { kafka } from "../../../shared/kafka.js";
 import logger from "../../../shared/logger.js";
 import { getVerificationEmailTemplate } from "../email_templates/verification.js";
 import { sendEmail } from "../mailer.js";
+
+export const consumer = kafka.consumer({
+    groupId: process.env.KAFKA_GROUP_ID,
+    sessionTimeout: 30000,
+    heartbeatInterval: 3000
+});
+
+export const producer = kafka.producer({
+    allowAutoTopicCreation: false,
+});
+
 
 export const sendMailConsumer = async () => {
   try {
@@ -97,7 +108,7 @@ export const sendMailConsumer = async () => {
   }
 };
 
-export const disconnectConsumer = async () => {
+const disconnectConsumer = async () => {
     await consumer.disconnect();
 
     logger.info("Kafka Consumer Disconnected");
