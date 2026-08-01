@@ -3,8 +3,11 @@ import winston from "winston";
 const { combine, timestamp, printf, json } = winston.format;
 
 // Custom format for human-readable console output (Development)
-const devLogFormat = printf(({ level, message, timestamp }) => {
-  return `${timestamp} [${level}]: ${message}`;
+const devLogFormat = printf(({ level, message, timestamp, ...meta }) => {
+  const metadata =
+    Object.keys(meta).length > 0 ? ` ${JSON.stringify(meta, null, 2)}` : "";
+
+  return `${timestamp} [${level}]: ${message}${metadata}`;
 });
 
 // Determine environment

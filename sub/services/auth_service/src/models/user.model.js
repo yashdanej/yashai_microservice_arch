@@ -37,11 +37,6 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
-    // Stored in MongoDB because it lasts days/weeks
-    refreshToken: {
-        type: String,
-        select: false, // Security: Hide from standard queries
-    }
 }, { 
     timestamps: true 
 });

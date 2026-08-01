@@ -23,12 +23,15 @@ export const sendMailConsumer = async () => {
       fromBeginning: false,
     });
 
+
     logger.info(`Subscribed to ${process.env.KAFKA_TOPIC}`);
 
     await consumer.run({
       autoCommit: false,
 
       eachMessage: async ({ topic, partition, message, heartbeat }) => {
+        logger.info(`Offset: ${message.offset}`);
+        logger.info(`Payload: ${message.value.toString()}`);
         const commitOffset = async () => {
           await consumer.commitOffsets([
             {
@@ -106,10 +109,4 @@ export const sendMailConsumer = async () => {
     logger.error("Failed to start mail consumer", err);
     process.exit(1);
   }
-};
-
-const disconnectConsumer = async () => {
-    await consumer.disconnect();
-
-    logger.info("Kafka Consumer Disconnected");
 };

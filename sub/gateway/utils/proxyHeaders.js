@@ -1,6 +1,4 @@
-// send incoming request headers to the target service
-// I want to send ip address, user-agent, and any other headers from the incoming request to the target service. This is useful for logging, analytics, and security purposes.
-
+// gateway/src/utils/proxyHeaders.js
 import proxy from 'express-http-proxy';
 import logger from '../../shared/logger.js';
 
@@ -11,16 +9,31 @@ export const proxyHeaders = (targetUrl) => {
         },
         proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
             logger.info(`Proxying request to: ${targetUrl}${srcReq.originalUrl}`);
-            // Forward the client's IP address
-            proxyReqOpts.headers['X-Forwarded-For'] = srcReq.connection.remoteAddress;
-            
-            // Forward the User-Agent header
+            logger.info(`Original request headers:`, srcReq.user);
+            // 1. Forward IP Address securely
+            proxyReqOpts.headers['x-forwarded-for'] = 
+                srcReq.headers['x-forwarded-for'] || srcReq.socket.remoteAddress;
+
+            // 2. Forward User-Agent
             if (srcReq.headers['user-agent']) {
-                proxyReqOpts.headers['User-Agent'] = srcReq.headers['user-agent'];
+                proxyReqOpts.headers['user-agent'] = srcReq.headers['user-agent'];
             }
 
-            // Forward any other headers as needed
-            // Example: proxyReqOpts.headers['Authorization'] = srcReq.headers['Authorization'];
+            // 3. Forward device ID if present in incoming headers
+            if (srcReq.headers['x-device-id']) {
+                proxyReqOpts.headers['x-device-id'] = srcReq.headers['x-device-id'];
+            }
+
+            // 4. If the user was verified by the 'protect' middleware, 
+            // inject their identity into headers for downstream services to trust.
+            if (srcReq.user) {
+                // adding in headers the user details to be used by downstream services
+                proxyReqOpts.headers['x-user-id'] = srcReq.user.id;
+                proxyReqOpts.headers['x-user-email'] = srcReq.user.email;
+                proxyReqOpts.headers['x-user-role'] = srcReq.user.role;
+                proxyReqOpts.headers['x-user-is-active'] = srcReq.user.isActive;
+                proxyReqOpts.headers['x-user-is-email-verified'] = srcReq.user.isEmailVerified;
+            }
 
             return proxyReqOpts;
         }
